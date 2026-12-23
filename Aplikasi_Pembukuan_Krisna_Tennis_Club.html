@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pembukuan Krisna Tennis Club</title>
+<style>
+:root{--navy:#123047;--green:#176b52;--lime:#c9ef55;--bg:#f3f6f4;--ink:#20313b;--muted:#6b7b82;--line:#e3eae6;--red:#bd4b4b}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(115deg,#102e43,#176b52);color:white;padding:24px max(20px,calc((100% - 1180px)/2));}
+.head{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{display:flex;align-items:center;gap:13px}.logo{width:48px;height:48px;border-radius:14px;background:var(--lime);color:#173c31;display:grid;place-items:center;font-size:24px;font-weight:900}.brand h1{font-size:20px;margin:0 0 4px}.brand p{margin:0;color:#d7e9df;font-size:12px}.date{font-size:12px;color:#e0eee6}
+main{max-width:1180px;margin:24px auto;padding:0 18px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tab{border:1px solid var(--line);background:white;color:#345;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}.tab.active{background:var(--green);color:white;border-color:var(--green)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:0 3px 12px #153b2510}.metric-label{color:var(--muted);font-size:12px}.metric{font-size:23px;font-weight:800;margin-top:8px}.metric small{font-size:12px;color:var(--muted);font-weight:500}.green{color:var(--green)}.red{color:var(--red)}
+.panel{margin-bottom:18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{font-size:17px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:12px;font-weight:700;color:#50616a}.field input,.field select,.field textarea{width:100%;padding:10px 11px;border:1px solid #d8e1dc;border-radius:9px;background:white;font:inherit;color:var(--ink);min-height:40px}.field textarea{min-height:40px;resize:vertical}
+.actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--green);color:white}.btn.secondary{background:#eaf2ed;color:var(--green)}.btn.danger{background:#fff0f0;color:var(--red)}.btn:focus,.tab:focus{outline:2px solid var(--lime);outline-offset:2px}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{padding:11px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}th{background:#f4f8f5;color:#50616a;font-size:11px;text-transform:uppercase;letter-spacing:.3px}td.num{text-align:right;font-variant-numeric:tabular-nums}.empty{text-align:center;color:var(--muted);padding:25px}
+.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#eaf4ee;color:var(--green);font-size:11px;font-weight:700}.pill.out{background:#fff0ef;color:var(--red)}
+.hidden{display:none!important}.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.filters .field{min-width:150px}.note{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:#82918a;font-size:11px;padding:18px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{padding:18px}.head{align-items:flex-start}.date{display:none}.cards{grid-template-columns:repeat(2,1fr);gap:9px}.metric{font-size:18px}.grid{grid-template-columns:1fr}.panel{padding:13px}.tab{font-size:12px;padding:9px 10px}}
+</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">K</div><div><h1>KRISNA TENNIS CLUB</h1><p>Sistem Pembukuan & Administrasi Coaching</p></div></div><div class="date" id="today"></div></div></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-tab="dashboard">Dashboard</button>
+<button class="tab" data-tab="transaksi">Transaksi</button>
+<button class="tab" data-tab="siswa">Data Siswa</button>
+<button class="tab" data-tab="laporan">Laporan</button>
+</nav>
+<section id="dashboard">
+<div class="cards">
+<div class="card"><div class="metric-label">Total Pemasukan</div><div class="metric green" id="income">Rp0</div></div>
+<div class="card"><div class="metric-label">Total Pengeluaran</div><div class="metric red" id="expense">Rp0</div></div>
+<div class="card"><div class="metric-label">Saldo Bersih</div><div class="metric" id="balance">Rp0</div></div>
+<div class="card"><div class="metric-label">Jumlah Siswa</div><div class="metric" id="studentCount">0 <small>siswa</small></div></div>
+</div>
+<div class="panel"><div class="panel-head"><div><h2>Ringkasan Bulan Ini</h2><div class="sub" id="monthLabel"></div></div></div>
+<div class="cards" style="margin:0">
+<div><div class="metric-label">Pemasukan bulan ini</div><div class="metric green" id="monthIncome">Rp0</div></div>
+<div><div class="metric-label">Pengeluaran bulan ini</div><div class="metric red" id="monthExpense">Rp0</div></div>
+<div><div class="metric-label">Transaksi tercatat</div><div class="metric" id="transactionCount">0</div></div>
+<div><div class="metric-label">Sesi coaching</div><div class="metric" id="coachingCount">0</div></div>
+</div></div>
+<div class="panel"><div class="panel-head"><div><h2>Transaksi Terbaru</h2><div class="sub">Lima catatan terakhir</div></div><button class="btn secondary" onclick="showTab('transaksi')">Lihat semua</button></div><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+<section id="transaksi" class="hidden">
+<div class="panel"><div class="panel-head"><div><h2>Tambah Transaksi</h2><div class="sub">Catat pemasukan coaching dan pengeluaran operasional klub.</div></div></div>
+<form id="transactionForm"><div class="grid">
+<div class="field"><label for="date">Tanggal</label><input id="date" type="date" required></div>
+<div class="field"><label for="type">Jenis transaksi</label><select id="type"><option value="Pemasukan">Pemasukan</option><option value="Pengeluaran">Pengeluaran</option></select></div>
+<div class="field"><label for="category">Kategori</label><select id="category"><option>Biaya Coaching</option><option>Sewa Lapangan</option><option>Privat</option><option>Grup</option><option>Turnamen</option><option>Perlengkapan</option><option>Operasional</option><option>Transportasi</option><option>Lainnya</option></select></div>
+<div class="field"><label for="amount">Jumlah (Rp)</label><input id="amount" type="number" min="1" step="1" placeholder="Contoh: 150000" required></div>
+<div class="field"><label for="person">Nama siswa / instansi</label><input id="person" type="text" placeholder="Nama siswa atau instansi"></div>
+<div class="field"><label for="people">Jumlah orang</label><input id="people" type="number" min="0" step="1" value="1"></div>
+<div class="field"><label for="method">Metode pembayaran</label><select id="method"><option>Tunai</option><option>Transfer</option><option>QRIS</option><option>Lainnya</option></select></div>
+<div class="field"><label for="desc">Keterangan</label><input id="desc" type="text" placeholder="Contoh: Coaching 4 kali pertemuan"></div>
+</div><div style="margin-top:14px"><button class="btn" type="submit">Simpan Transaksi</button> <button class="btn secondary" type="reset">Kosongkan</button></div></form></div>
+<div class="panel"><div class="panel-head"><div><h2>Daftar Transaksi</h2><div class="sub">Data tersimpan di browser/perangkat ini.</div></div><button class="btn secondary" onclick="exportCSV()">Ekspor CSV</button></div>
+<div class="filters" style="margin-bottom:14px"><div class="field"><label>Bulan</label><input type="month" id="filterMonth"></div><div class="field"><label>Jenis</label><select id="filterType"><option value="">Semua</option><option>Pemasukan</option><option>Pengeluaran</option></select></div><button class="btn secondary" onclick="renderTransactions()">Terapkan Filter</button><button class="btn secondary" onclick="clearFilters()">Reset</button></div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Nama / Instansi</th><th>Orang</th><th>Metode</th><th>Jumlah</th><th>Aksi</th></tr></thead><tbody id="transactionRows"></tbody></table></div></div>
+</section>
+<section id="siswa" class="hidden">
+<div class="panel"><div class="panel-head"><div><h2>Tambah Data Siswa</h2><div class="sub">Simpan daftar siswa atau peserta coaching klub.</div></div></div>
+<form id="studentForm"><div class="grid">
+<div class="field"><label>Nama siswa</label><input id="studentName" required placeholder="Nama lengkap"></div>
+<div class="field"><label>Nomor kontak</label><input id="studentPhone" placeholder="Nomor telepon"></div>
+<div class="field"><label>Program</label><select id="studentProgram"><option>Private Coaching</option><option>Group Coaching</option><option>Junior</option><option>Dewasa</option><option>Rekreasi</option></select></div>
+<div class="field"><label>Status</label><select id="studentStatus"><option>Aktif</option><option>Nonaktif</option></select></div>
+</div><div style="margin-top:14px"><button class="btn" type="submit">Simpan Siswa</button></div></form></div>
+<div class="panel"><div class="panel-head"><h2>Daftar Siswa</h2></div><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Kontak</th><th>Program</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="studentRows"></tbody></table></div></div>
+</section>
+<section id="laporan" class="hidden">
+<div class="panel"><div class="panel-head"><div><h2>Laporan Keuangan</h2><div class="sub">Pilih periode untuk melihat rekap pemasukan dan pengeluaran.</div></div></div>
+<div class="filters"><div class="field"><label>Bulan laporan</label><input type="month" id="reportMonth"></div><button class="btn" onclick="renderReport()">Tampilkan Laporan</button><button class="btn secondary" onclick="window.print()">Cetak</button></div>
+<div class="cards" style="margin-top:18px">
+<div><div class="metric-label">Pemasukan</div><div class="metric green" id="reportIncome">Rp0</div></div>
+<div><div class="metric-label">Pengeluaran</div><div class="metric red" id="reportExpense">Rp0</div></div>
+<div><div class="metric-label">Saldo</div><div class="metric" id="reportBalance">Rp0</div></div>
+<div><div class="metric-label">Jumlah transaksi</div><div class="metric" id="reportCount">0</div></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Kategori</th><th>Jumlah</th></tr></thead><tbody id="reportRows"></tbody></table></div>
+</div>
+<div class="panel"><h2>Cadangan Data</h2><p class="note">Data disimpan pada browser/perangkat yang digunakan. Ekspor CSV untuk membuka catatan di Excel. Untuk menjaga data, lakukan ekspor secara berkala. Menghapus data browser dapat menghilangkan catatan lokal.</p><div class="actions"><button class="btn secondary" onclick="backupJSON()">Unduh Cadangan Data</button><label class="btn secondary" for="restoreFile">Pulihkan Cadangan</label><input id="restoreFile" type="file" accept="application/json" class="hidden"></div></div>
+</section>
+<footer>Krisna Tennis Club • Administrasi Coaching & Keuangan</footer>
+</main>
+<script>
+const KEY='ktc_bookkeeping_v1';
+let transactions=[], students=[];
+const rupiah=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+const today=new Date(); const iso=d=>{let x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');transactions=Array.isArray(d.transactions)?d.transactions:[];students=Array.isArray(d.students)?d.students:[]}catch(e){transactions=[];students=[]}}
+function save(){localStorage.setItem(KEY,JSON.stringify({transactions,students}))}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(name){document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));document.getElementById(name).classList.remove('hidden');document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='laporan')renderReport()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function totals(list){return {in:list.filter(x=>x.type==='Pemasukan').reduce((a,x)=>a+x.amount,0),out:list.filter(x=>x.type==='Pengeluaran').reduce((a,x)=>a+x.amount,0)}}
+function renderDashboard(){
+ const t=totals(transactions), month=iso(today).slice(0,7), mt=transactions.filter(x=>x.date.startsWith(month)), m=totals(mt);
+ document.getElementById('income').textContent=rupiah(t.in);document.getElementById('expense').textContent=rupiah(t.out);document.getElementById('balance').textContent=rupiah(t.in-t.out);document.getElementById('studentCount').innerHTML=students.length+' <small>siswa</small>';
+ document.getElementById('monthLabel').textContent=today.toLocaleDateString('id-ID',{month:'long',year:'numeric'});document.getElementById('monthIncome').textContent=rupiah(m.in);document.getElementById('monthExpense').textContent=rupiah(m.out);document.getElementById('transactionCount').textContent=transactions.length;document.getElementById('coachingCount').textContent=mt.filter(x=>x.category.toLowerCase().includes('coaching')||x.category==='Private Coaching'||x.category==='Group Coaching').length;
+ const rows=[...transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ document.getElementById('recentRows').innerHTML=rows.length?rows.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${escapeHTML(x.person||x.desc||'-')}</td><td><span class="pill ${x.type==='Pengeluaran'?'out':''}">${x.type}</span></td><td class="num">${rupiah(x.amount)}</td></tr>`).join(''):'<tr><td colspan="4" class="empty">Belum ada transaksi.</td></tr>';
+}
+function fmtDate(s){if(!s)return '-';return new Date(s+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})}
+document.getElementById('transactionForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number(document.getElementById('amount').value);if(!Number.isFinite(amount)||amount<=0){alert('Masukkan jumlah yang valid.');return}
+ transactions.push({id:Date.now().toString()+Math.random().toString(16).slice(2),date:document.getElementById('date').value,type:document.getElementById('type').value,category:document.getElementById('category').value,amount,person:document.getElementById('person').value.trim(),people:Number(document.getElementById('people').value)||0,method:document.getElementById('method').value,desc:document.getElementById('desc').value.trim()});save();e.target.reset();document.getElementById('date').value=iso(today);document.getElementById('people').value=1;renderAll();alert('Transaksi berhasil disimpan.');});
+function renderTransactions(){let list=[...transactions].sort((a,b)=>b.date.localeCompare(a.date));const m=document.getElementById('filterMonth').value,ty=document.getElementById('filterType').value;if(m)list=list.filter(x=>x.date.startsWith(m));if(ty)list=list.filter(x=>x.type===ty);
+ document.getElementById('transactionRows').innerHTML=list.length?list.map(x=>`<tr><td>${fmtDate(x.date)}</td><td><span class="pill ${x.type==='Pengeluaran'?'out':''}">${x.type}</span></td><td>${escapeHTML(x.category)}</td><td>${escapeHTML(x.person||x.desc||'-')}</td><td>${x.people||0}</td><td>${escapeHTML(x.method)}</td><td class="num">${rupiah(x.amount)}</td><td><button class="btn danger" onclick="deleteTransaction('${x.id}')">Hapus</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Belum ada data transaksi.</td></tr>'}
+function deleteTransaction(id){if(!confirm('Hapus transaksi ini?'))return;transactions=transactions.filter(x=>x.id!==id);save();renderAll()}
+function clearFilters(){document.getElementById('filterMonth').value='';document.getElementById('filterType').value='';renderTransactions()}
+document.getElementById('studentForm').addEventListener('submit',e=>{e.preventDefault();students.push({id:Date.now().toString(),name:document.getElementById('studentName').value.trim(),phone:document.getElementById('studentPhone').value.trim(),program:document.getElementById('studentProgram').value,status:document.getElementById('studentStatus').value});save();e.target.reset();renderAll();});
+function renderStudents(){document.getElementById('studentRows').innerHTML=students.length?students.map(s=>`<tr><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.phone||'-')}</td><td>${escapeHTML(s.program)}</td><td>${escapeHTML(s.status)}</td><td><button class="btn danger" onclick="deleteStudent('${s.id}')">Hapus</button></td></tr>`).join(''):'<tr><td colspan="5" class="empty">Belum ada data siswa.</td></tr>'}
+function deleteStudent(id){if(!confirm('Hapus data siswa ini?'))return;students=students.filter(s=>s.id!==id);save();renderAll()}
+function renderReport(){const m=document.getElementById('reportMonth').value||iso(today).slice(0,7),list=transactions.filter(x=>x.date.startsWith(m)).sort((a,b)=>a.date.localeCompare(b.date)),t=totals(list);document.getElementById('reportMonth').value=m;document.getElementById('reportIncome').textContent=rupiah(t.in);document.getElementById('reportExpense').textContent=rupiah(t.out);document.getElementById('reportBalance').textContent=rupiah(t.in-t.out);document.getElementById('reportCount').textContent=list.length;document.getElementById('reportRows').innerHTML=list.length?list.map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${escapeHTML(x.person||x.desc||'-')}</td><td>${x.type}</td><td>${escapeHTML(x.category)}</td><td class="num">${rupiah(x.amount)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Tidak ada transaksi pada periode ini.</td></tr>'}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportCSV(){const rows=[['Tanggal','Jenis','Kategori','Nama/Instansi','Jumlah Orang','Metode','Keterangan','Total'] ,...transactions.map(x=>[x.date,x.type,x.category,x.person,x.people,x.method,x.desc,x.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');download('Pembukuan_Krisna_Tennis_Club.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
+function backupJSON(){download('Cadangan_Krisna_Tennis_Club.json',JSON.stringify({transactions,students},null,2),'application/json')}
+document.getElementById('restoreFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.transactions)||!Array.isArray(d.students))throw Error();if(!confirm('Pulihkan cadangan? Data saat ini akan diganti.'))return;transactions=d.transactions;students=d.students;save();renderAll();alert('Cadangan berhasil dipulihkan.')}catch(err){alert('File cadangan tidak valid.')}e.target.value=''});
+function renderAll(){renderDashboard();renderTransactions();renderStudents();if(!document.getElementById('laporan').classList.contains('hidden'))renderReport()}
+document.getElementById('date').value=iso(today);document.getElementById('people').value=1;document.getElementById('today').textContent=today.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});load();renderAll();
+</script>
+</body></html>
